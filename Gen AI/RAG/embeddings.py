@@ -6,8 +6,10 @@ from langchain_chroma import Chroma
 from langchain_mistralai import MistralAIEmbeddings
 from langchain_core.documents import Document
 
-load_dotenv()
+load_dotenv(".env.local")
 mistral_api_key = os.getenv('MISTRAL_API_KEY')
+if not mistral_api_key:
+    raise RuntimeError("Set MISTRAL_API_KEY in .env.local or the environment.")
 
 documents = [
     Document(
@@ -55,9 +57,12 @@ if __name__ == '__main__':
 
     )
 
-    vector_store.add_documents(documents=documents)
+    vector_store.add_documents(
+        documents=documents,
+        ids=[document.metadata["source"] for document in documents],
+    )
 
-    retriever = vector_store.as_retriever(search_type="mmr",search_kwargs={"k": 2, "fetch_k": 2, "lambda_mult": 0.5})
+    retriever = vector_store.as_retriever(search_type="mmr",search_kwargs={"k": 2, "fetch_k": 8, "lambda_mult": 0.5})
     found_document = retriever.invoke("What is vector database")
 
     print("\n\n\n\n\n",found_document)
