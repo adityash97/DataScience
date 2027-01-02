@@ -1,0 +1,17 @@
+name : CI
+on: 
+ push:
+ workflow_dispatch: 
+jobs:
+  check:
+    runs-on:
+      ubuntu-latest
+    steps:
+    - name : Get My Code
+      uses:  actions/checkout@v7
+    - name : install pyhton
+      uses : actions/setup-python@v7
+      with:
+        python-version: "3.12"
+    - name : show python version
+      run : python --version
